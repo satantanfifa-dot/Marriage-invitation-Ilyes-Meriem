@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3a1411">
+<title>Invitation — Ilyes & Meriem</title>
+<style>
+:root{
+  --gold:#d4b375;
+  --gold2:#f5e6c8;
+  --gold-deep:#8c672b;
+  --brick:#7a2e28;
+  --brick-dark:#4a1915;
+  --brick-matte:#8c3730;
+  --ink:#2b1513;
+  --cream:#fffaf2;
+  --alert-red:#a81c1c;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:22px;
+  /* Fond rouge brique charme matte avec texture subtile de papier/velours */
+  background:
+    radial-gradient(circle at 50% 18%, rgba(150, 58, 50, 0.45) 0%, rgba(77, 27, 23, 0.85) 55%, rgba(34, 11, 9, 0.98) 100%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px);
+  font-family:Georgia,'Times New Roman',serif;
+  color:var(--cream);
+  overflow-x:hidden;
+}
+.wrap{width:min(100%,480px);text-align:center}
+.kicker{
+  letter-spacing:.34em;
+  text-transform:uppercase;
+  color:var(--gold2);
+  font:11px Arial,sans-serif;
+  margin:0 0 25px;
+  text-shadow:0 1px 4px rgba(0,0,0,0.5);
+}
+.scene{
+  height:330px;
+  position:relative;
+  perspective:1100px;
+  display:grid;
+  place-items:center;
+}
+.envelope{
+  position:relative;
+  width:min(88vw,370px);
+  height:235px;
+  cursor:pointer;
+  filter:drop-shadow(0 24px 32px rgba(0,0,0,0.6));
+  outline:none;
+}
+/* Enveloppe rouge brique matte */
+.env-back{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(145deg, #742923, #4a1915);
+  border:1px solid rgba(212,179,117,0.75);
+  border-radius:5px;
+  box-shadow:inset 0 0 24px rgba(0,0,0,0.28);
+}
+.letter{
+  position:absolute;
+  left:7%;
+  width:86%;
+  height:205px;
+  top:12px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212,179,117,0.12), transparent 70%),
+    linear-gradient(145deg, #fffdf9, #f2e4cb);
+  color:#5c241f;
+  padding:22px 12px 12px;
+  transition:transform 1s .15s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index:2;
+  box-shadow:0 4px 14px rgba(0,0,0,0.25);
+}
+.letter:before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  border:1px solid rgba(181,141,76,0.75);
+  pointer-events:none;
+}
+.letter small{
+  display:block;
+  letter-spacing:.22em;
+  font:9px Arial,sans-serif;
+  color:#8c4a43;
+}
+.letter strong{
+  display:block;
+  font-size:29px;
+  font-weight:normal;
+  font-style:italic;
+  margin:12px 0 6px;
+  color:#6b231d;
+}
+.letter span{
+  font:10px Arial,sans-serif;
+  letter-spacing:.15em;
+  color:#7d5d32;
+}
+.flap{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(165deg, #8c3730, #66231e);
+  clip-path:polygon(0 0,100% 0,50% 58%);
+  transform-origin:top;
+  transition:transform .85s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index:4;
+  backface-visibility:hidden;
+  border-top:1px solid var(--gold);
+}
+.pocket{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(35deg, #591e1a, #82312b);
+  clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);
+  z-index:3;
+}
+
+/* Sceau avec bague gravée fine (sans emoji) */
+.seal{
+  position:absolute;
+  z-index:5;
+  left:50%;
+  top:52%;
+  transform:translate(-50%,-50%);
+  width:62px;
+  height:62px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 32% 28%, #a8443b, #581914 78%);
+  border:1.5px solid var(--gold);
+  box-shadow:0 4px 12px rgba(0,0,0,0.5), inset 0 0 8px rgba(245,230,200,0.25);
+  transition:opacity .35s ease, transform .35s ease;
+}
+.seal-ring-svg{
+  width:38px;
+  height:38px;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,0.6));
+}
+
+.scene.open .flap{transform:rotateX(180deg);z-index:1}
+.scene.open .letter{transform:translateY(-135px);transition-delay:.25s}
+.scene.open .seal{opacity:0;transform:translate(-50%,-50%) scale(0.85);transition-delay:.15s}
+
+.hint{
+  font:11px Arial,sans-serif;
+  letter-spacing:.18em;
+  color:var(--gold2);
+  text-transform:uppercase;
+  margin-top:-2px;
+}
+
+/* Carte réelle papier épais crème & or gravé */
+.invite{
+  display:none;
+  margin:10px auto 0;
+  padding:34px 26px 30px;
+  max-width:430px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212,179,117,0.14), transparent 65%),
+    linear-gradient(155deg, #fffefb 0%, #f8efe0 55%, #efe0c6 100%);
+  color:#4a1d19;
+  border:1.5px solid var(--gold);
+  outline:1px solid rgba(122,46,40,0.65);
+  outline-offset:-9px;
+  box-shadow:
+    0 24px 60px rgba(0,0,0,0.55),
+    inset 0 0 35px rgba(181,141,76,0.12);
+  animation:rise .9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  position:relative;
+}
+.scene.open+.hint{display:none}
+.invite.show{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* Bague gravée haute précision style gravure sur métal / papier */
+.engraved-ring-wrap{
+  width:110px;
+  height:64px;
+  margin:0 auto 4px;
+  display:grid;
+  place-items:center;
+}
+.engraved-ring-svg{
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+
+.orn{
+  color:var(--brick);
+  font-size:20px;
+  letter-spacing:.22em;
+  opacity:0.9;
+}
+.invite .eyebrow{
+  font:10px Arial,sans-serif;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:#85413a;
+  margin:10px 0 8px;
+}
+.names{
+  font-size:clamp(30px,8vw,42px);
+  font-style:italic;
+  font-weight:normal;
+  line-height:1.12;
+  margin:12px 0;
+  color:var(--brick);
+  text-shadow:0 1px 0 rgba(255,255,255,0.7);
+}
+.and{
+  font-size:19px;
+  color:#a8813e;
+}
+.rule{
+  height:1px;
+  width:68%;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:18px auto;
+}
+.date{
+  font-size:20px;
+  letter-spacing:.14em;
+  color:#7a2e28;
+  font-weight:bold;
+}
+.details{
+  font:13.5px/1.8 Arial,sans-serif;
+  letter-spacing:.04em;
+  margin-top:10px;
+  color:#4a1d19;
+}
+
+/* Mentions importantes en gras rouge */
+.notice-box{
+  margin:18px auto 6px;
+  padding:11px 14px;
+  border-top:1px solid rgba(176, 25, 25, 0.35);
+  border-bottom:1px solid rgba(176, 25, 25, 0.35);
+  background:rgba(176, 25, 25, 0.045);
+}
+.notice-text{
+  margin:0;
+  font:700 12px/1.55 Arial,sans-serif;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#b01919;
+}
+
+.footer{
+  font-size:14px;
+  font-style:italic;
+  color:#7a3b35;
+  margin-top:18px;
+}
+button{
+  margin:18px 0 0;
+  background:rgba(74, 25, 21, 0.65);
+  border:1px solid var(--gold);
+  color:var(--gold2);
+  padding:11px 22px;
+  border-radius:30px;
+  font:11px Arial,sans-serif;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all .25s ease;
+}
+button:hover{
+  background:var(--gold);
+  color:var(--brick-dark);
+}
+@media(max-width:390px){
+  .scene{height:290px}
+  .envelope{height:205px}
+  .letter{height:180px}
+  .scene.open .letter{transform:translateY(-115px)}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="kicker">Une célébration d'amour</p>
+  
+  <div class="scene" id="scene">
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Ouvrir l'invitation">
+      <div class="env-back"></div>
+      <div class="letter">
+        <small>AVEC JOIE, NOUS VOUS INVITONS</small>
+        <strong>Ilyes &amp; Meriem</strong>
+        <span>30 AVRIL 2027 · 21:00</span>
+      </div>
+      <div class="flap"></div>
+      <div class="pocket"></div>
+      <!-- Sceau avec bague gravée fine -->
+      <div class="seal" aria-hidden="true">
+        <svg class="seal-ring-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="36" r="17" stroke="#f5e6c8" stroke-width="2.2" stroke-dasharray="1.5 1.2"/>
+          <circle cx="32" cy="36" r="14.5" stroke="#d4b375" stroke-width="0.9"/>
+          <path d="M26 19L32 13L38 19L32 24Z" fill="#f5e6c8" stroke="#d4b375" stroke-width="1"/>
+          <path d="M28 19L32 15L36 19" stroke="#8c672b" stroke-width="0.8"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  <p class="hint" id="hint">Touchez le sceau pour ouvrir</p>
+  
+  <section class="invite" id="invite" aria-live="polite">
+    <!-- Bague gravée style calligraphie / gravure d'art (sans emoji) -->
+    <div class="engraved-ring-wrap">
+      <svg class="engraved-ring-svg" viewBox="0 0 140 82" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="engravedGold" x1="25" y1="15" x2="115" y2="75" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#a87f38"/>
+            <stop offset="35%" stop-color="#d4b375"/>
+            <stop offset="65%" stop-color="#8f6828"/>
+            <stop offset="100%" stop-color="#b89146"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Lignes de calligraphie / arabesque gravées autour -->
+        <path d="M16 54C26 54 32 48 36 42" stroke="url(#engravedGold)" stroke-width="1" stroke-linecap="round" opacity="0.75"/>
+        <path d="M124 54C114 54 108 48 104 42" stroke="url(#engravedGold)" stroke-width="1" stroke-linecap="round" opacity="0.75"/>
+        <circle cx="13" cy="54" r="1.4" fill="#a87f38" opacity="0.8"/>
+        <circle cx="127" cy="54" r="1.4" fill="#a87f38" opacity="0.8"/>
+
+        <!-- Anneau de la bague (double trait gravé + motifs ciselés) -->
+        <ellipse cx="70" cy="49" rx="26" ry="20" stroke="url(#engravedGold)" stroke-width="4.2"/>
+        <ellipse cx="70" cy="49" rx="22.5" ry="16.8" stroke="#8f6828" stroke-width="0.85" stroke-dasharray="2.6 2.2"/>
+        <ellipse cx="70" cy="49" rx="28.2" ry="22" stroke="#d4b375" stroke-width="0.75" opacity="0.85"/>
+
+        <!-- Fines gravures florales le long de l'anneau -->
+        <path d="M47 54C50 57 53 59 57 61" stroke="#fffdf8" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/>
+        <path d="M93 54C90 57 87 59 83 61" stroke="#fffdf8" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/>
+
+        <!-- Chaton / Griffes de la bague -->
+        <path d="M62 29L65 23H75L78 29" stroke="url(#engravedGold)" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="65" y1="23" x2="67" y2="29" stroke="#8f6828" stroke-width="0.9"/>
+        <line x1="75" y1="23" x2="73" y2="29" stroke="#8f6828" stroke-width="0.9"/>
+
+        <!-- Diamant taille brillant gravé -->
+        <polygon points="70,8 79,15 76,23 64,23 61,15" fill="#fffdf9" stroke="url(#engravedGold)" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Facettes gravées du diamant -->
+        <line x1="61" y1="15" x2="79" y2="15" stroke="#a87f38" stroke-width="0.85"/>
+        <polyline points="64,23 67,15 70,8 73,15 76,23" stroke="#a87f38" stroke-width="0.8" fill="none"/>
+        <line x1="70" y1="15" x2="70" y2="23" stroke="#a87f38" stroke-width="0.8"/>
+
+        <!-- Petits éclats de lumière gravés -->
+        <path d="M84 9V15M81 12H87" stroke="#b89146" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="55" cy="11" r="1.2" fill="#b89146"/>
+      </svg>
+    </div>
+
+    <p class="eyebrow">Ont le plaisir de vous convier à leur mariage</p>
+    
+    <h1 class="names">Ilyes BESSEGHIR<br><span class="and">&amp;</span><br>Meriem BELBOURI</h1>
+    
+    <div class="rule"></div>
+    
+    <p class="date">30 AVRIL 2027</p>
+    <p class="details"><strong>À 21:00</strong><br>Salle des fêtes Afrah</p>
+    
+    <div class="notice-box">
+      <p class="notice-text">Les enfants et les feux d'artifice sont strictement interdits</p>
+    </div>
+    
+    <div class="rule"></div>
+    
+    <p class="footer">Votre présence rendra ce jour encore plus précieux.</p>
+    <div class="orn">❦</div>
+  </section>
+  
+  <button id="replay" type="button" hidden>Refermer l'enveloppe</button>
+</main>
+
+<script>
+const scene = document.getElementById('scene'),
+      envelope = document.getElementById('envelope'),
+      invite = document.getElementById('invite'),
+      replay = document.getElementById('replay');
+
+function openInvite(){
+  scene.classList.add('open');
+  setTimeout(()=>{
+    invite.classList.add('show');
+    replay.hidden = false;
+  }, 650);
+}
+
+function closeInvite(){
+  scene.classList.remove('open');
+  invite.classList.remove('show');
+  replay.hidden = true;
+}
+
+envelope.addEventListener('click', openInvite);
+envelope.addEventListener('keydown', e => {
+  if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    openInvite();
+  }
+});
+replay.addEventListener('click', closeInvite);
+</script>
+</body>
+</html>
